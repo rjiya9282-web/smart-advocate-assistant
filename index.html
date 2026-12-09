@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Advocate Assistant - Case & Schedule Dashboard</title>
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <!-- Supabase Client UMD Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Step 1: Supabase Authentication Gate -->
+  <section id="auth-screen" class="auth-screen" aria-label="Sign In">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 class="auth-title">Smart Advocate Assistant</h1>
+          <p class="auth-subtitle">Sign in to access your shared court case diary</p>
+        </div>
+      </div>
+
+      <!-- Clear setup notice when Supabase URL / Anon Key are placeholders or missing -->
+      <div id="auth-setup-banner" class="setup-banner hidden" role="alert">
+        <strong>Supabase Setup Required</strong>
+        <p>
+          Open <code>config.js</code> and replace <code>YOUR_SUPABASE_URL</code> and
+          <code>YOUR_SUPABASE_ANON_KEY</code> with your Supabase Project URL and public
+          <strong>anon</strong> key. Never place a <code>service_role</code> key in browser code.
+        </p>
+      </div>
+
+      <form id="form-login" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="input-login-email">Email</label>
+          <input
+            type="email"
+            id="input-login-email"
+            name="email"
+            placeholder="demo@smartadvocate.app"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="input-login-password">Password</label>
+          <input
+            type="password"
+            id="input-login-password"
+            name="password"
+            placeholder="Enter password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div id="auth-error" class="auth-error hidden" role="alert"></div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary auth-submit-btn">
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <div id="demo-account-box" class="demo-box">
+        <div class="demo-box-header">
+          <span>Demo Account (Fictional Sample Data)</span>
+        </div>
+        <p class="demo-creds">
+          Email: <code id="demo-email-text">demo@smartadvocate.app</code><br />
+          Password: <code id="demo-password-text">Demo@2026</code>
+        </p>
+        <button type="button" id="btn-demo-login" class="btn btn-accent auth-demo-btn">
+          <span>🚀 Fill &amp; Sign In with Demo Account</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Application Shell -->
+  <div id="app-shell" class="app-container hidden">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 class="brand-title">Smart Advocate Assistant</h1>
+          <p class="brand-subtitle">Independent Advocate Diary & Schedule</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-badge" id="storage-status-badge">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="storage-mode-text">Storage: Initializing...</span>
+        </div>
+        <div class="header-user-bar">
+          <span id="auth-user-email" class="user-email-pill"></span>
+          <button type="button" id="btn-restore-samples" class="btn btn-sm btn-header-restore" title="Restore the 3 fictional sample cases without removing your own cases">
+            🔄 Restore Sample Cases
+          </button>
+          <button type="button" id="btn-sign-out" class="btn btn-sm btn-signout">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Control Bar: Stats, New Case Button, Tabs -->
+    <section class="dashboard-controls">
+      <div class="controls-top">
+        <div class="schedule-summary">
+          <h2 id="current-date-heading">Today's Schedule</h2>
+          <p id="schedule-subheading" class="text-muted">Loading schedule...</p>
+        </div>
+        <button id="btn-toggle-add-form" class="btn btn-accent">
+          <span class="btn-icon">➕</span>
+          <span>Add New Case</span>
+        </button>
+      </div>
+
+      <!-- Add Case Form (Collapsible) -->
+      <div id="add-case-panel" class="form-panel hidden">
+        <div class="form-header">
+          <h3>Add Court Case</h3>
+          <button type="button" id="btn-close-form" class="btn-close" aria-label="Close form">✕</button>
+        </div>
+        <form id="form-add-case" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-case-number">Case Number <span class="required">*</span></label>
+              <input
+                type="text"
+                id="input-case-number"
+                name="caseNumber"
+                placeholder="e.g., CC/1042/2024, WP/512/2025"
+                required
+              />
+              <span class="field-error" id="err-case-number"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="input-client-name">Client Name <span class="required">*</span></label>
+              <input
+                type="text"
+                id="input-client-name"
+                name="clientName"
+                placeholder="e.g., Rajesh Sharma"
+                required
+              />
+              <span class="field-error" id="err-client-name"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="input-courtroom">Courtroom / Court Hall</label>
+              <input
+                type="text"
+                id="input-courtroom"
+                name="courtroom"
+                placeholder="e.g., Court Hall 4, Sessions Court"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="input-hearing-date">Hearing Date <span class="required">*</span></label>
+              <input
+                type="date"
+                id="input-hearing-date"
+                name="hearingDate"
+                required
+              />
+              <span class="field-error" id="err-hearing-date"></span>
+              <div id="warn-hearing-date" class="field-warning hidden" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="select-stage">Stage of Proceedings</label>
+              <div class="stage-input-group">
+                <select id="select-stage" name="stage">
+                  <option value="Arguments">Arguments</option>
+                  <option value="Evidence / Witness Examination">Evidence / Witness Examination</option>
+                  <option value="Framing of Charges / Issues">Framing of Charges / Issues</option>
+                  <option value="Bail Hearing">Bail Hearing</option>
+                  <option value="Final Hearing / Judgment">Final Hearing / Judgment</option>
+                  <option value="Notice / Summons">Notice / Summons</option>
+                  <option value="Written Statement / Reply">Written Statement / Reply</option>
+                  <option value="Admission / Pre-trial">Admission / Pre-trial</option>
+                  <option value="custom">-- Custom Stage --</option>
+                </select>
+                <input
+                  type="text"
+                  id="input-custom-stage"
+                  class="hidden"
+                  placeholder="Type custom stage name..."
+                />
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="input-case-note">Initial Hearing Note / Order <span class="text-muted">(Optional)</span></label>
+              <textarea
+                id="input-case-note"
+                name="notes"
+                rows="2"
+                maxlength="280"
+                placeholder="e.g., Arguments heard in part. Next date for remaining submissions."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="btn-cancel-add" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="btn-submit-case" class="btn btn-primary">
+              <span>Save Case</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Schedule Filter Tabs -->
+      <nav class="schedule-tabs" aria-label="Case Schedule Filters">
+        <button class="tab-btn active" data-filter="today" id="tab-today">
+          <span>Today's Hearings</span>
+          <span class="tab-count" id="count-today">0</span>
+        </button>
+        <button class="tab-btn" data-filter="upcoming" id="tab-upcoming">
+          <span>Upcoming Hearings</span>
+          <span class="tab-count" id="count-upcoming">0</span>
+        </button>
+        <button class="tab-btn" data-filter="all" id="tab-all">
+          <span>All Cases</span>
+          <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button class="tab-btn" data-filter="traffic" id="tab-traffic">
+          <span>📊 Traffic</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Case Schedule Cards List -->
+    <main class="case-list-container">
+      <div id="cases-loading" class="cases-loading">
+        <div class="spinner"></div>
+        <p>Loading courtroom schedule...</p>
+      </div>
+
+      <!-- Container where cards are dynamically rendered -->
+      <div id="case-cards-list" class="case-cards-list hidden"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon" id="empty-state-icon">⚖️</div>
+        <h3 id="empty-state-title">No Hearings Scheduled</h3>
+        <p id="empty-state-desc">You have no court hearings listed for this filter.</p>
+        <button id="btn-empty-add-case" class="btn btn-accent">➕ Add a Court Case</button>
+      </div>
+
+      <!-- In-Product Traffic Dashboard -->
+      <section id="traffic-dashboard" class="traffic-dashboard hidden" aria-label="Product Traffic Dashboard">
+        <div class="traffic-header">
+          <div>
+            <h3>📊 Product Traffic &amp; Usage</h3>
+            <p class="traffic-privacy-note">
+              The app’s traffic table stores daily aggregate event counts only (no names, case details, IP addresses, or device IDs).
+            </p>
+          </div>
+          <button type="button" id="btn-refresh-traffic" class="btn btn-sm btn-secondary">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <div class="traffic-stats-grid">
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="stat-app-visit">0</div>
+            <div class="traffic-stat-label">App Visits</div>
+            <div class="traffic-stat-help">Authenticated page loads (not unique people)</div>
+          </div>
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="stat-case-added">0</div>
+            <div class="traffic-stat-label">Cases Added</div>
+            <div class="traffic-stat-help">New court cases saved</div>
+          </div>
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="stat-note-saved">0</div>
+            <div class="traffic-stat-label">Notes Saved</div>
+            <div class="traffic-stat-help">Quick hearing notes saved</div>
+          </div>
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="stat-client-update-copied">0</div>
+            <div class="traffic-stat-label">Client Updates Copied</div>
+            <div class="traffic-stat-help">Draft messages copied</div>
+          </div>
+        </div>
+
+        <div class="traffic-daily-card">
+          <div class="traffic-daily-header">
+            <h4>Recent Daily Activity (Last 7 Active Days)</h4>
+          </div>
+          <p id="traffic-status-msg" class="traffic-status-msg hidden"></p>
+          <div id="traffic-daily-list" class="traffic-daily-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Storage Diagnostics Accordion (Preserved from Phase 1 for continuous verification) -->
+    <details class="diagnostics-drawer">
+      <summary class="drawer-summary">
+        <span>🛠️ Storage Diagnostics & Database Inspector (Phase 1)</span>
+        <span class="drawer-badge">Active</span>
+      </summary>
+      <div class="drawer-content">
+        <div class="test-actions">
+          <button id="btn-run-diagnostics" class="btn btn-sm btn-primary">▶️ Run Diagnostics</button>
+          <button id="btn-seed-sample" class="btn btn-sm btn-accent">🔄 Restore Sample Cases</button>
+          <button id="btn-get-cases" class="btn btn-sm btn-secondary">📋 List Stored</button>
+          <button id="btn-clear-all" class="btn btn-sm btn-danger">🗑️ Clear All Storage</button>
+        </div>
+        <div class="console-box">
+          <div class="console-header">
+            <span>DIAGNOSTIC LOG & STORAGE INSPECTOR</span>
+            <span id="log-counter">0 events</span>
+          </div>
+          <div id="console-output">
+            <div class="log-entry log-info">System initialized. Storage adapter ready.</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Smart Advocate Assistant • Phase 4: Client Update Generator</p>
+    </footer>
+  </div>
+
+  <!-- Phase 4: Client Update Draft Modal -->
+  <div id="client-update-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon" aria-hidden="true">💬</span>
+          <div>
+            <h3 id="update-modal-title">Client Update Draft</h3>
+            <p id="update-modal-subtitle" class="modal-subtitle">WhatsApp-ready status message</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-update-modal-x" class="btn-close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="wa-preview-frame">
+          <div class="wa-bubble-label">
+            <span>Message Preview (Editable)</span>
+            <span id="update-copy-status" class="copy-status hidden" role="status" aria-live="polite">Copied to clipboard ✓</span>
+          </div>
+          <textarea
+            id="client-update-draft"
+            class="wa-draft-textarea"
+            rows="9"
+            aria-label="Client update message draft"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-close-update-modal" class="btn btn-secondary">Close</button>
+        <button type="button" id="btn-copy-client-update" class="btn btn-wa-copy">
+          <span>📋 Copy Message</span>
+        </button>
+
+
+
+
+
+
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="config.js?v=7"></script>
+  <script src="storage.js?v=8"></script>
+  <script src="app.js?v=8"></script>
+</body>
+</html>
