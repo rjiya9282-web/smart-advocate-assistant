@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Advocate Assistant - Case & Schedule Dashboard</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <!-- Supabase Client UMD Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -302,7 +302,7 @@
     </main>
 
     <!-- Storage Diagnostics Accordion (Preserved from Phase 1 for continuous verification) -->
-    <details class="diagnostics-drawer">
+    <details id="diagnostics-drawer" class="diagnostics-drawer">
       <summary class="drawer-summary">
         <span>🛠️ Storage Diagnostics & Database Inspector (Phase 1)</span>
         <span class="drawer-badge">Active</span>
@@ -325,12 +325,43 @@
         </div>
       </div>
     </details>
-
-    <!-- Footer -->
-    <footer class="app-footer">
-      <p>Smart Advocate Assistant • Phase 4: Client Update Generator</p>
-    </footer>
   </div>
+
+  <!-- Shared Sticky Site Footer -->
+  <footer id="app-footer" class="app-footer" aria-label="Site Footer">
+    <div class="footer-inner">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <span class="footer-brand-icon" aria-hidden="true">⚖️</span>
+            <span class="footer-brand-name">Smart-Advocate-Assistant</span>
+          </div>
+          <p class="footer-desc">
+            Daily court diary, quick hearing notes, and client update drafts for independent advocates.
+          </p>
+        </div>
+
+        <nav id="footer-app-nav" class="footer-nav hidden" aria-label="Footer Quick Navigation">
+          <span class="footer-nav-title">Quick Navigation</span>
+          <div class="footer-links">
+            <a href="#tab-today" class="footer-link" data-footer-tab="today">Today's Hearings</a>
+            <a href="#tab-upcoming" class="footer-link" data-footer-tab="upcoming">Upcoming Hearings</a>
+            <a href="#tab-all" class="footer-link" data-footer-tab="all">All Cases</a>
+            <a href="#tab-traffic" class="footer-link" data-footer-tab="traffic">Traffic</a>
+            <a href="#diagnostics-drawer" class="footer-link" data-footer-anchor="diagnostics-drawer">Storage Diagnostics</a>
+          </div>
+        </nav>
+      </div>
+
+      <p class="footer-disclaimer">
+        <strong>Disclaimer:</strong> Smart-Advocate-Assistant is for case organization and informational purposes only and does not constitute formal legal advice.
+      </p>
+
+      <div class="footer-bottom">
+        <p>© 2026 Smart-Advocate-Assistant. Built by Jiya.</p>
+      </div>
+    </div>
+  </footer>
 
   <!-- Phase 4: Client Update Draft Modal -->
   <div id="client-update-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
@@ -380,6 +411,6 @@
   <!-- Scripts -->
   <script src="config.js?v=7"></script>
   <script src="storage.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

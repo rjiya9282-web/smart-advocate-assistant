@@ -74,12 +74,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const trafficDailyList = document.getElementById('traffic-daily-list');
 
   // DOM Elements - Diagnostics Drawer
+  const diagnosticsDrawer = document.getElementById('diagnostics-drawer');
   const consoleOutput = document.getElementById('console-output');
   const logCounter = document.getElementById('log-counter');
   const btnRunDiagnostics = document.getElementById('btn-run-diagnostics');
   const btnSeedSample = document.getElementById('btn-seed-sample');
   const btnGetCases = document.getElementById('btn-get-cases');
   const btnClearAll = document.getElementById('btn-clear-all');
+
+  // DOM Elements - Footer Navigation
+  const footerAppNav = document.getElementById('footer-app-nav');
+  const footerTabLinks = document.querySelectorAll('[data-footer-tab]');
+  const footerDiagnosticsLink = document.querySelector('[data-footer-anchor="diagnostics-drawer"]');
 
   // DOM Elements - Phase 4 Client Update Modal
   const clientUpdateModal = document.getElementById('client-update-modal');
@@ -224,6 +230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeClientUpdateModal();
     if (caseCardsList) caseCardsList.innerHTML = '';
     if (authUserEmail) authUserEmail.textContent = '';
+    if (footerAppNav) footerAppNav.classList.add('hidden');
     if (appShell) appShell.classList.add('hidden');
     if (authScreen) authScreen.classList.remove('hidden');
   }
@@ -237,6 +244,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const user = session.user;
     if (authScreen) authScreen.classList.add('hidden');
     if (appShell) appShell.classList.remove('hidden');
+    if (footerAppNav) footerAppNav.classList.remove('hidden');
     if (authUserEmail) authUserEmail.textContent = user.email || 'Signed In';
     clearAuthError();
 
@@ -820,24 +828,45 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 8. Tab Switching
+  function activateTab(filter) {
+    tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.filter === filter));
+    currentFilter = filter;
+
+    if (currentFilter === 'traffic') {
+      if (casesLoading) casesLoading.classList.add('hidden');
+      if (caseCardsList) caseCardsList.classList.add('hidden');
+      if (emptyState) emptyState.classList.add('hidden');
+      if (trafficDashboard) trafficDashboard.classList.remove('hidden');
+      loadTrafficDashboard();
+    } else {
+      if (trafficDashboard) trafficDashboard.classList.add('hidden');
+      renderDashboard();
+    }
+  }
+
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      tabBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentFilter = btn.dataset.filter;
+      activateTab(btn.dataset.filter);
+    });
+  });
 
-      if (currentFilter === 'traffic') {
-        if (casesLoading) casesLoading.classList.add('hidden');
-        if (caseCardsList) caseCardsList.classList.add('hidden');
-        if (emptyState) emptyState.classList.add('hidden');
-        if (trafficDashboard) trafficDashboard.classList.remove('hidden');
-        loadTrafficDashboard();
-      } else {
-        if (trafficDashboard) trafficDashboard.classList.add('hidden');
-        renderDashboard();
+  footerTabLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetFilter = link.dataset.footerTab;
+      activateTab(targetFilter);
+      const targetBtn = document.querySelector(`.tab-btn[data-filter="${targetFilter}"]`);
+      if (targetBtn) {
+        targetBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
   });
+
+  if (footerDiagnosticsLink && diagnosticsDrawer) {
+    footerDiagnosticsLink.addEventListener('click', () => {
+      diagnosticsDrawer.open = true;
+    });
+  }
 
   if (btnRefreshTraffic) {
     btnRefreshTraffic.addEventListener('click', loadTrafficDashboard);
