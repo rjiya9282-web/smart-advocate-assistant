@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Advocate Assistant - Case & Schedule Dashboard</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <!-- Supabase Client UMD Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -95,6 +95,9 @@
         </div>
         <div class="header-user-bar">
           <span id="auth-user-email" class="user-email-pill"></span>
+          <a href="dashboard.html" class="btn btn-sm btn-header-dash" title="Open Executive Product Dashboard">
+            📊 Product Dashboard
+          </a>
           <button type="button" id="btn-restore-samples" class="btn btn-sm btn-header-restore" title="Restore the 3 fictional sample cases without removing your own cases">
             🔄 Restore Sample Cases
           </button>
@@ -341,14 +344,17 @@
           </p>
         </div>
 
-        <nav id="footer-app-nav" class="footer-nav hidden" aria-label="Footer Quick Navigation">
+        <nav class="footer-nav" aria-label="Footer Quick Navigation">
           <span class="footer-nav-title">Quick Navigation</span>
           <div class="footer-links">
-            <a href="#tab-today" class="footer-link" data-footer-tab="today">Today's Hearings</a>
-            <a href="#tab-upcoming" class="footer-link" data-footer-tab="upcoming">Upcoming Hearings</a>
-            <a href="#tab-all" class="footer-link" data-footer-tab="all">All Cases</a>
-            <a href="#tab-traffic" class="footer-link" data-footer-tab="traffic">Traffic</a>
-            <a href="#diagnostics-drawer" class="footer-link" data-footer-anchor="diagnostics-drawer">Storage Diagnostics</a>
+            <span id="footer-app-nav" class="footer-app-links hidden">
+              <a href="#tab-today" class="footer-link" data-footer-tab="today">Today's Hearings</a>
+              <a href="#tab-upcoming" class="footer-link" data-footer-tab="upcoming">Upcoming Hearings</a>
+              <a href="#tab-all" class="footer-link" data-footer-tab="all">All Cases</a>
+              <a href="#tab-traffic" class="footer-link" data-footer-tab="traffic">Traffic</a>
+              <a href="#diagnostics-drawer" class="footer-link" data-footer-anchor="diagnostics-drawer">Storage Diagnostics</a>
+            </span>
+            <a href="dashboard.html" class="footer-link">📊 Product Dashboard</a>
           </div>
         </nav>
       </div>

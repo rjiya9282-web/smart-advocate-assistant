@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart-Advocate-Assistant — Product Dashboard</title>
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <!-- Supabase Client UMD Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 class="brand-title">Smart-Advocate-Assistant</h1>
+          <p class="brand-subtitle">Executive Product &amp; Case Analytics Dashboard</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-badge" id="dash-status-badge">
+          <span class="status-dot" id="dash-status-dot"></span>
+          <span id="dash-mode-text">Checking Storage...</span>
+        </div>
+        <div class="header-user-bar">
+          <a href="index.html" class="btn btn-sm btn-header-dash">
+            ← Open Main App
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- Data Source & Refresh Banner -->
+      <section class="dash-source-banner" aria-label="Dashboard Data Source">
+        <div>
+          <div class="dash-source-title" id="dash-source-title">Loading Dashboard Metrics...</div>
+          <p class="dash-source-desc" id="dash-source-desc">
+            Checking Supabase session and shared storage status.
+          </p>
+        </div>
+        <div class="dash-source-actions">
+          <button type="button" id="btn-dash-refresh" class="btn btn-sm btn-secondary">
+            🔄 Refresh
+          </button>
+          <a href="index.html" id="btn-dash-signin" class="btn btn-sm btn-accent">
+            🔐 Sign In on Main App
+          </a>
+        </div>
+      </section>
+
+      <!-- KPI Summary Cards -->
+      <section id="dash-kpis" aria-label="Key Product Metrics">
+        <div class="traffic-stats-grid">
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="kpi-total-cases">0</div>
+            <div class="traffic-stat-label">Total Cases</div>
+            <div class="traffic-stat-help" id="kpi-total-sub">Active diary entries</div>
+          </div>
+
+          <div class="traffic-stat-card dash-stat-card-accent">
+            <div class="traffic-stat-value" id="kpi-today-hearings">0</div>
+            <div class="traffic-stat-label">Today's Hearings</div>
+            <div class="traffic-stat-help" id="kpi-today-sub">Scheduled for today</div>
+          </div>
+
+          <div class="traffic-stat-card">
+            <div class="traffic-stat-value" id="kpi-upcoming-hearings">0</div>
+            <div class="traffic-stat-label">Upcoming Hearings</div>
+            <div class="traffic-stat-help" id="kpi-upcoming-sub">Strictly after today</div>
+          </div>
+
+          <div class="traffic-stat-card dash-stat-card-accent">
+            <div class="traffic-stat-value" id="kpi-traffic-visits">0</div>
+            <div class="traffic-stat-label">App Visits</div>
+            <div class="traffic-stat-help" id="kpi-traffic-sub">Authenticated page loads (not unique people)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Case & Traffic Visual Breakdown -->
+      <section id="dash-breakdown" class="dash-panels-grid" aria-label="Case and Traffic Breakdown">
+        <!-- Case Stage & Schedule Breakdown -->
+        <article class="dash-panel-card">
+          <div class="dash-panel-header">
+            <h3>⚖️ Case &amp; Stage Breakdown</h3>
+            <span class="dash-panel-sub" id="dash-cases-scope">Diary Overview</span>
+          </div>
+          <div id="dash-stage-bars" class="dash-bar-list"></div>
+          <div id="dash-schedule-snapshot" class="dash-schedule-mini-list"></div>
+        </article>
+
+        <!-- Traffic & Feature Usage Breakdown -->
+        <article class="dash-panel-card">
+          <div class="dash-panel-header">
+            <h3>📊 Product Usage Breakdown</h3>
+            <span class="dash-panel-sub" id="dash-traffic-scope">Aggregate Counts</span>
+          </div>
+          <p class="traffic-privacy-note">
+            The app’s traffic table stores daily aggregate event counts only (no names, case details, IP addresses, or device IDs).
+          </p>
+          <div id="dash-traffic-bars" class="dash-bar-list"></div>
+          <div id="dash-daily-list" class="traffic-daily-list"></div>
+        </article>
+      </section>
+
+      <!-- Storage & System Diagnostics Summary -->
+      <section id="dash-diagnostics" class="dash-panel-card" aria-label="Storage and System Diagnostics">
+        <div class="dash-panel-header">
+          <h3>🛠️ Storage &amp; System Diagnostics</h3>
+          <span class="dash-panel-sub" id="diag-updated-at">Live check</span>
+        </div>
+
+        <div class="dash-diag-grid">
+          <div class="dash-diag-item">
+            <span class="dash-diag-label">Storage Mode</span>
+            <span class="dash-diag-value" id="diag-storage-mode">Checking...</span>
+          </div>
+          <div class="dash-diag-item">
+            <span class="dash-diag-label">Supabase Config</span>
+            <span class="dash-diag-value" id="diag-config-status">Checking...</span>
+          </div>
+          <div class="dash-diag-item">
+            <span class="dash-diag-label">Session Status</span>
+            <span class="dash-diag-value" id="diag-auth-session">Checking...</span>
+          </div>
+          <div class="dash-diag-item">
+            <span class="dash-diag-label">Traffic Privacy Model</span>
+            <span class="dash-diag-value is-ok" id="diag-privacy-mode">Aggregate-only (No PII / No Device IDs)</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Shared Sticky Site Footer -->
+  <footer id="app-footer" class="app-footer" aria-label="Site Footer">
+    <div class="footer-inner">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <span class="footer-brand-icon" aria-hidden="true">⚖️</span>
+            <span class="footer-brand-name">Smart-Advocate-Assistant</span>
+          </div>
+          <p class="footer-desc">
+            Daily court diary, quick hearing notes, and client update drafts for independent advocates.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer Quick Navigation">
+          <span class="footer-nav-title">Quick Navigation</span>
+          <div class="footer-links">
+            <a href="#dash-kpis" class="footer-link">KPI Summary</a>
+            <a href="#dash-breakdown" class="footer-link">Case &amp; Usage Breakdown</a>
+            <a href="#dash-diagnostics" class="footer-link">System Diagnostics</a>
+            <a href="index.html" class="footer-link">⚖️ Main App</a>
+          </div>
+        </nav>
+      </div>
+
+      <p class="footer-disclaimer">
+        <strong>Disclaimer:</strong> Smart-Advocate-Assistant is for case organization and informational purposes only and does not constitute formal legal advice.
+      </p>
+
+      <div class="footer-bottom">
+        <p>© 2026 Smart-Advocate-Assistant. Built by Jiya.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="config.js?v=7"></script>
+  <script src="storage.js?v=8"></script>
+  <script src="dashboard.js?v=10"></script>
+</body>
+</html>
